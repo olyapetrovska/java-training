@@ -3,37 +3,28 @@ public class Main {
 
     public static void main(String[] args) {
 
-        ProductCatalog catalog = new ProductCatalog();
+        ProductRepository repository =
+                new LoggingProductRepositoryProxy(
+                        new InMemoryProductRepository()
+                );
 
-        catalog.addProduct(new Product(1L, "Laptop", 1500, true));
-        catalog.addProduct(new Product(2L, "Phone", 800, true));
-        catalog.addProduct(new Product(3L, "Mouse", 30, false));
-        catalog.addProduct(new Product(4L, "Keyboard", 70, true));
+        Product p1 = new Product(1L, "Laptop", 1200, true);
+        Product p2 = new Product(2L, "Phone", 800, true);
 
-        // findById
-        catalog.findById(2L)
+        repository.save(p1);
+        repository.save(p2);
+
+        repository.findById(1L)
                 .ifPresent(p -> System.out.println("Found: " + p.getName()));
 
-        // in stock
-        System.out.println("\nIn stock:");
-        catalog.findInStock()
-                .forEach(p -> System.out.println(p.getName()));
+        System.out.println("All products: " + repository.findAll().size());
 
-        // sorted
-        System.out.println("\nSorted by price:");
-        catalog.findSortedByPrice()
-                .forEach(p -> System.out.println(p.getName() + " $" + p.getPrice()));
+        repository.delete(2L);
 
-        // grouped
-        System.out.println("\nGrouped by availability:");
-        catalog.groupByAvailability()
-                .forEach((k, v) -> System.out.println(k + " -> " + v.size()));
-
-        // cheapest
-        catalog.findCheapest()
-                .ifPresent(p -> System.out.println("\nCheapest: " + p.getName()));
-
-        // total value
-        System.out.println("\nTotal value in stock: $" + catalog.getTotalValue());
+        try {
+            repository.delete(10L);
+        } catch (ProductNotFoundException e) {
+            System.out.println(e.getMessage());
+        }
     }
 }
