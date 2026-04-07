@@ -1,42 +1,67 @@
 package Javacorses;
-
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class ProductCatalog {
 
-    private List<Product> products = new ArrayList<>();
+    private Map<Long, Product> products = new HashMap<>();
 
     public void addProduct(Product p) {
         if (p == null) {
             throw new IllegalArgumentException("Product cannot be null");
         }
-        products.add(p);
+
+        if (products.containsKey(p.getId())) {
+            throw new IllegalArgumentException("Product with id already exists");
+        }
+
+        products.put(p.getId(), p);
     }
 
-    public Product findById(Long id) {
-        for (Product p : products) {
-            if (p.getId().equals(id)) {
-                return p;
-            }
-        }
-        return null;
+    public Optional<Product> findById(Long id) {
+        return Optional.ofNullable(products.get(id));
     }
 
-    public Product[] findByPriceRange(double min, double max) {
+    public List<Product> findInStock() {
+        List<Product> list = products.values()
+                .stream()
+                .filter(Product::isInStock)
+                .collect(Collectors.toList());
 
-        if (min < 0 || max < 0) {
-            throw new IllegalArgumentException("Price range must be positive");
-        }
+        return Collections.unmodifiableList(list);
+    }
 
-        List<Product> result = new ArrayList<>();
+    public List<Product> findSortedByPrice() {
+        List<Product> list = products.values()
+                .stream()
+                .sorted(Comparator.comparingDouble(Product::getPrice))
+                .collect(Collectors.toList());
 
-        for (Product p : products) {
-            if (p.getPrice() >= min && p.getPrice() <= max) {
-                result.add(p);
-            }
-        }
+        return Collections.unmodifiableList(list);
+    }
 
-        return result.toArray(new Product[0]);
+    public Map<Boolean, List<Product>> groupByAvailability() {
+
+        Map<Boolean, List<Product>> map = products.values()
+                .stream()
+                .collect(Collectors.groupingBy(Product::isInStock));
+
+        map.replaceAll((k, v) -> Collections.unmodifiableList(v));
+
+        return Collections.unmodifiableMap(map);
+    }
+
+    public Optional<Product> findCheapest() {
+        return products.values()
+                .stream()
+                .min(Comparator.comparingDouble(Product::getPrice));
+    }
+
+    public double getTotalValue() {
+        return products.values()
+                .stream()
+                .filter(Product::isInStock)
+                .mapToDouble(Product::getPrice)
+                .sum();
     }
 }

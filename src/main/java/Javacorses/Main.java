@@ -1,45 +1,39 @@
 package Javacorses;
-
 public class Main {
 
     public static void main(String[] args) {
 
         ProductCatalog catalog = new ProductCatalog();
 
-        try {
+        catalog.addProduct(new Product(1L, "Laptop", 1500, true));
+        catalog.addProduct(new Product(2L, "Phone", 800, true));
+        catalog.addProduct(new Product(3L, "Mouse", 30, false));
+        catalog.addProduct(new Product(4L, "Keyboard", 70, true));
 
-            Product p1 = new Product(1L, "Laptop", 1200.0, true);
-            Product p2 = new Product(2L, "Phone", 800.0, true);
-            Product p3 = new Product(3L, "Mouse", 25.0, false);
+        // findById
+        catalog.findById(2L)
+                .ifPresent(p -> System.out.println("Found: " + p.getName()));
 
-            catalog.addProduct(p1);
-            catalog.addProduct(p2);
-            catalog.addProduct(p3);
+        // in stock
+        System.out.println("\nIn stock:");
+        catalog.findInStock()
+                .forEach(p -> System.out.println(p.getName()));
 
-            System.out.println("Find by ID = 2");
-            Product found = catalog.findById(2L);
+        // sorted
+        System.out.println("\nSorted by price:");
+        catalog.findSortedByPrice()
+                .forEach(p -> System.out.println(p.getName() + " $" + p.getPrice()));
 
-            if (found != null) {
-                System.out.println(found.getName() + " - $" + found.getPrice());
-            }
+        // grouped
+        System.out.println("\nGrouped by availability:");
+        catalog.groupByAvailability()
+                .forEach((k, v) -> System.out.println(k + " -> " + v.size()));
 
-            System.out.println("\nProducts between $20 and $900:");
+        // cheapest
+        catalog.findCheapest()
+                .ifPresent(p -> System.out.println("\nCheapest: " + p.getName()));
 
-            Product[] range = catalog.findByPriceRange(20, 900);
-
-            for (Product p : range) {
-                System.out.println(p.getName() + " - $" + p.getPrice());
-            }
-
-        } catch (IllegalArgumentException e) {
-            System.out.println("Error: " + e.getMessage());
-        }
-
-        // Invalid example
-        try {
-            Product invalid = new Product(4L, "", -10, true);
-        } catch (IllegalArgumentException e) {
-            System.out.println("\nInvalid product rejected: " + e.getMessage());
-        }
+        // total value
+        System.out.println("\nTotal value in stock: $" + catalog.getTotalValue());
     }
 }
